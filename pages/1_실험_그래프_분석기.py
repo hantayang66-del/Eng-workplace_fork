@@ -49,6 +49,7 @@ MODEL_CONFIG = {
         "x_label": "전류 I (A)",
         "y_label": "전압 V (V)",
         "title": "옴의 법칙 저항 측정 실험",
+        "multi_title": "조건별 옴의 법칙 비교 실험 (R = 10Ω vs 20Ω)",
         "df": pd.DataFrame({"X": [0.1, 0.2, 0.3, 0.4, 0.5], "Y": [1.02, 1.98, 3.05, 3.96, 5.03]})
     },
     "quadratic": {
@@ -59,6 +60,7 @@ MODEL_CONFIG = {
         "x_label": "시간 t (s)",
         "y_label": "낙하 거리 s (m)",
         "title": "자유낙하 중력가속도 측정 실험",
+        "multi_title": "조건별 자유낙하 거리 비교 실험 (중력가속도·초기조건 비교)",
         "df": pd.DataFrame({"X": [0.1, 0.2, 0.3, 0.4, 0.5], "Y": [0.05, 0.20, 0.44, 0.79, 1.23]})
     },
     "exponential": {
@@ -69,6 +71,7 @@ MODEL_CONFIG = {
         "x_label": "시간 t (s)",
         "y_label": "축전기 전압 V (V)",
         "title": "RC 회로 방전 특성 실험",
+        "multi_title": "조건별 RC 회로 방전 비교 실험 (시정수 τ 비교)",
         "df": pd.DataFrame({"X": [0.0, 1.0, 2.0, 3.0, 4.0], "Y": [5.00, 3.02, 1.84, 1.11, 0.68]})
     },
     "power": {
@@ -79,6 +82,7 @@ MODEL_CONFIG = {
         "x_label": "진자 길이 L (m)",
         "y_label": "주기 T (s)",
         "title": "단진자 길이와 주기의 관계 실험",
+        "multi_title": "조건별 단진자 주기 비교 실험 (진자 길이·환경 조건 비교)",
         "df": pd.DataFrame({"X": [0.2, 0.4, 0.6, 0.8, 1.0], "Y": [0.90, 1.27, 1.56, 1.79, 2.01]})
     },
     "logarithmic": {
@@ -89,9 +93,27 @@ MODEL_CONFIG = {
         "x_label": "거리 r (cm)",
         "y_label": "전위 V (V)",
         "title": "원통형 전극 전위 분포 실험",
+        "multi_title": "조건별 전위 분포 비교 실험 (전극·매질 조건 비교)",
         "df": pd.DataFrame({"X": [1.0, 2.0, 4.0, 8.0, 16.0], "Y": [0.02, 1.38, 2.75, 4.18, 5.52]})
     }
 }
+
+
+def _on_single_model_change():
+    new_key = st.session_state["single_model"]
+    st.session_state["single_title"] = MODEL_CONFIG[new_key]["title"]
+
+
+def _on_multi_model_change():
+    new_key = st.session_state["multi_model"]
+    st.session_state["multi_title"] = MODEL_CONFIG[new_key]["multi_title"]
+
+
+if "single_title" not in st.session_state:
+    st.session_state["single_title"] = MODEL_CONFIG["linear"]["title"]
+
+if "multi_title" not in st.session_state:
+    st.session_state["multi_title"] = MODEL_CONFIG["linear"]["multi_title"]
 
 tab_single, tab_multi = st.tabs(["📈 단일 실험 상세 분석", "📊 다중 데이터셋 비교 오버레이"])
 
@@ -108,11 +130,12 @@ with tab_single:
             "물리 실험 함수 모델 선택",
             options=list(MODEL_CONFIG.keys()),
             format_func=lambda k: MODEL_CONFIG[k]["name"],
-            key="single_model"
+            key="single_model",
+            on_change=_on_single_model_change,
         )
         cfg = MODEL_CONFIG[selected_key]
 
-        exp_title = st.text_input("실험 제목", value=cfg["title"], key="single_title")
+        exp_title = st.text_input("실험 제목", key="single_title")
 
         sub_c1, sub_c2 = st.columns(2)
         with sub_c1:
@@ -251,11 +274,12 @@ with tab_multi:
             "공통 적용 피팅 모델 선택",
             options=list(MODEL_CONFIG.keys()),
             format_func=lambda k: MODEL_CONFIG[k]["name"],
-            key="multi_model"
+            key="multi_model",
+            on_change=_on_multi_model_change,
         )
         show_fit_lines = st.checkbox("각 데이터셋별 회귀 피팅 곡선 함께 그리기", value=True)
 
-        multi_title = st.text_input("비교 그래프 제목", value="조건별 옴의 법칙 비교 실험 (R = 10Ω vs 20Ω)")
+        multi_title = st.text_input("비교 그래프 제목", key="multi_title")
         mc1, mc2 = st.columns(2)
         with mc1:
             m_xlabel = st.text_input("X축 이름", value="전류 I (A)", key="multi_xlabel")
@@ -328,3 +352,4 @@ with tab_multi:
 
             except Exception as e:
                 st.error(f"다중 데이터셋 분석 중 오류가 발생했습니다: {e}")
+                
