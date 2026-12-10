@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 from utils.graph_utils import analyze_physics_data, analyze_multi_datasets
 from utils.doc_utils import fig_to_base64
+import numpy as np
 
 st.set_page_config(page_title="실험 그래프 분석기", page_icon="📊", layout="wide")
 
