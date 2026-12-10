@@ -285,8 +285,11 @@ def simulate_pid_closed_loop(
 
             # Anti-windup (클램핑 방식: 포화 상태가 아니고 오차 방향이 포화를 가중시키지 않을 때만 적분)
             if abs(u_unsat) < u_limit or (u_unsat * err < 0):
-                integral_err += err * dt
-
+                integral_err = float(np.clip(
+                    integral_err + err * dt,
+                    -integral_limit,
+                    integral_limit,
+                ))
         # 외란은 시뮬레이션 절반 시점 이후 인가
         d_val = disturbance if t >= (t_max * 0.5) else 0.0
         u_eff = u_raw + d_val
