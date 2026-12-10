@@ -189,10 +189,9 @@ with tab_single:
                         y_col = c_y.selectbox("Y축 데이터 열 선택", cols, index=1, key="single_ycol")
 
                         clean_df = pd.DataFrame({
-                            "X": pd.to_numeric(raw_df[x_col], errors="coerce"),
-                            "Y": pd.to_numeric(raw_df[y_col], errors="coerce")
-                        }).dropna()
-
+                                                    "X": pd.to_numeric(raw_df[x_col], errors="coerce"),
+                                                    "Y": pd.to_numeric(raw_df[y_col], errors="coerce"),
+                        }).replace([np.inf, -np.inf], np.nan).dropna()
                         with st.expander(f"데이터 미리보기 ({len(raw_df)}행 × {len(cols)}열 / 유효 {len(clean_df)}행)", expanded=False):
                             st.dataframe(raw_df.head(10), use_container_width=True)
                 except Exception as e:
