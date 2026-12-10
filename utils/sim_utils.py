@@ -306,6 +306,8 @@ def simulate_pid_closed_loop(
             k3 = plant_deriv(t + 0.5 * dt, x_state + 0.5 * dt * k2, u_eff)
             k4 = plant_deriv(t + dt, x_state + dt * k3, u_eff)
             x_state = x_state + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+            if not np.all(np.isfinite(x_state)):
+                raise RuntimeError("시뮬레이션 상태가 발산했습니다. Kp, Ki, Kd 또는 시뮬레이션 조건을 낮춰 주세요.")
 
     metrics = _compute_step_metrics(t_arr, y_arr, r_arr, step_time=step_t) if ref_type == "계단 입력 (Step)" else {
         "overshoot": None,
