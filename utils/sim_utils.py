@@ -366,11 +366,12 @@ def analyze_transfer_function(num: list[float], den: list[float], w_min_exp: flo
     # 앞자리 0 제거
     num_clean = list(np.trim_zeros(num, "f")) or [0.0]
     den_clean = list(np.trim_zeros(den, "f"))
+
+    if not np.all(np.isfinite(num_clean + den_clean)):
+        raise ValueError("분자와 분모 계수는 모두 유한한 숫자여야 합니다.")
+
     if not den_clean or all(abs(c) < 1e-12 for c in den_clean):
         raise ValueError("분모 다항식 계수가 모두 0일 수 없습니다.")
-    if len(num_clean) > len(den_clean):
-        raise ValueError("비인과(Improper) 시스템입니다. 분자 차수는 분모 차수 이하여야 합니다.")
-
     sys = TransferFunction(num_clean, den_clean)
     zeros, poles, gain = tf2zpk(num_clean, den_clean)
 
