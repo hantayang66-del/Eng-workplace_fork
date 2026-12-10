@@ -266,6 +266,7 @@ def simulate_pid_closed_loop(
     e_arr = np.zeros(n_steps)
 
     integral_err = 0.0
+    integral_limit = u_limit / max(abs(ki), 1e-12)
     prev_y = plant_output(x_state)
     step_t = 0.2 if ref_type != "정현파 (Sine Tracking)" else 0.0
 
